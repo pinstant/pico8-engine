@@ -1,0 +1,5 @@
+#ifndef P8C_CSTDIO
+#define P8C_CSTDIO
+#include <stdio.h>
+namespace std { using ::FILE; using ::fopen; using ::fclose; using ::fread; using ::fwrite; using ::printf; using ::snprintf; using ::sprintf; using ::vsnprintf; }
+#endif

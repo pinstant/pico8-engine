@@ -1,0 +1,12 @@
+#ifndef P8C_CSTDLIB
+#define P8C_CSTDLIB
+#include <stdlib.h>
+#include <stddef.h>
+namespace std { using ::malloc; using ::free; using ::realloc; using ::calloc; using ::atoi; using ::atof; using ::strtol; using ::strtod;
+  using ::qsort; using ::abort; using ::size_t;
+  using ::abs;
+#ifndef _MSC_VER   /* host test builds: the Windows CRT already has these overloads */
+  inline long abs(long x) { return x < 0 ? -x : x; } inline long long abs(long long x) { return x < 0 ? -x : x; }
+#endif
+}
+#endif

@@ -1,0 +1,5 @@
+#ifndef P8C_CCTYPE
+#define P8C_CCTYPE
+#include <ctype.h>
+namespace std { using ::isdigit; using ::isalpha; using ::isalnum; using ::isspace; using ::isxdigit; using ::isupper; using ::islower; using ::tolower; using ::toupper; using ::isprint; using ::ispunct; }
+#endif

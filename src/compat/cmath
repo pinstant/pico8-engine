@@ -1,0 +1,66 @@
+// <cmath> with std:: names, for the Pinstant SDK. SPDX-License-Identifier: MIT
+#ifndef P8C_CMATH
+#define P8C_CMATH
+#include <math.h>
+#include <cstdlib>
+#include <type_traits>
+namespace std {
+inline float abs(float x) { return __builtin_fabsf(x); }
+inline double abs(double x) { return __builtin_fabs(x); }
+inline float fabs(float x) { return __builtin_fabsf(x); }
+inline double fabs(double x) { return __builtin_fabs(x); }
+inline float floor(float x) { return __builtin_floorf(x); }
+inline double floor(double x) { return __builtin_floor(x); }
+inline float ceil(float x) { return __builtin_ceilf(x); }
+inline double ceil(double x) { return __builtin_ceil(x); }
+inline float fmod(float a, float b) { return ::fmodf(a, b); }
+inline double fmod(double a, double b) { return ::fmod(a, b); }
+inline float sqrt(float x) { return __builtin_sqrtf(x); }
+inline double sqrt(double x) { return __builtin_sqrt(x); }
+inline float trunc(float x) { return __builtin_truncf(x); }
+inline double trunc(double x) { return __builtin_trunc(x); }
+inline float round(float x) { return __builtin_roundf(x); }
+inline double round(double x) { return __builtin_round(x); }
+inline float sin(float x) { return ::sinf(x); }
+inline double sin(double x) { return ::sin(x); }
+inline float cos(float x) { return ::cosf(x); }
+inline double cos(double x) { return ::cos(x); }
+inline float pow(float a, float b) { return ::powf(a, b); }
+inline double pow(double a, double b) { return ::pow(a, b); }
+inline float atan2(float a, float b) { return ::atan2f(a, b); }
+inline double atan2(double a, double b) { return ::atan2(a, b); }
+inline float exp(float x) { return ::expf(x); }
+inline double exp(double x) { return ::exp(x); }
+inline float log(float x) { return ::logf(x); }
+inline double log(double x) { return ::log(x); }
+inline float fmin(float a, float b) { return a < b ? a : b; }
+inline double fmin(double a, double b) { return a < b ? a : b; }
+inline float fmax(float a, float b) { return a > b ? a : b; }
+inline double fmax(double a, double b) { return a > b ? a : b; }
+inline float ldexp(float x, int e) { return ::ldexpf(x, e); }
+inline double ldexp(double x, int e) { return ::ldexp(x, e); }
+inline float frexp(float x, int *e) { return ::frexpf(x, e); }
+inline double frexp(double x, int *e) { return ::frexp(x, e); }
+inline float tan(float x) { return ::tanf(x); }
+inline double tan(double x) { return ::tan(x); }
+inline float asin(float x) { return ::asinf(x); }
+inline double asin(double x) { return ::asin(x); }
+inline float acos(float x) { return ::acosf(x); }
+inline double acos(double x) { return ::acos(x); }
+inline float atan(float x) { return ::atanf(x); }
+inline double atan(double x) { return ::atan(x); }
+inline float log2(float x) { return ::log2f(x); }
+inline double log2(double x) { return ::log2(x); }
+inline float log10(float x) { return ::log10f(x); }
+inline double log10(double x) { return ::log10(x); }
+inline float exp2(float x) { return ::exp2f(x); }
+inline double exp2(double x) { return ::exp2(x); }
+template <class A, class B, class = enable_if_t<is_arithmetic<A>::value && is_arithmetic<B>::value && !(is_same<A, B>::value && is_floating_point<A>::value)>>
+inline double fmod(A a, B b) { return ::fmod((double)a, (double)b); }
+template <class A, class B, class = enable_if_t<is_arithmetic<A>::value && is_arithmetic<B>::value && !(is_same<A, B>::value && is_floating_point<A>::value)>>
+inline double pow(A a, B b) { return ::pow((double)a, (double)b); }
+template <class A, class B, class = enable_if_t<is_arithmetic<A>::value && is_arithmetic<B>::value && !(is_same<A, B>::value && is_floating_point<A>::value)>>
+inline double atan2(A a, B b) { return ::atan2((double)a, (double)b); }
+template <class A, class = enable_if_t<is_integral<A>::value>> inline double floor(A a) { return (double)a; }
+}
+#endif

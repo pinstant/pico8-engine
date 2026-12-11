@@ -1,0 +1,3 @@
+#ifndef P8C_IOMANIP
+#define P8C_IOMANIP
+#endif

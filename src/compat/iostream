@@ -1,0 +1,15 @@
+// Tiny <iostream>: std::cout << string/char* goes to the Pinstant log. SPDX-License-Identifier: MIT
+#ifndef P8C_IOSTREAM
+#define P8C_IOSTREAM
+#include <string>
+extern "C" void p8c_log_text(const char *s);
+namespace std {
+struct p8c_ostream {
+    p8c_ostream &operator<<(const string &s) { p8c_log_text(s.c_str()); return *this; }
+    p8c_ostream &operator<<(const char *s) { p8c_log_text(s); return *this; }
+    p8c_ostream &operator<<(int v) { p8c_log_text(to_string(v).c_str()); return *this; }
+};
+static p8c_ostream cout, cerr;
+static const char endl[] = "\n";
+}
+#endif

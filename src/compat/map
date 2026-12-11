@@ -1,0 +1,45 @@
+// Minimal std::map (sorted vector) for the Pinstant SDK's freestanding C++.
+// value_type is pair<K, V> (key not const); enough for fake-08.
+// SPDX-License-Identifier: MIT
+#ifndef P8C_MAP
+#define P8C_MAP
+#include <vector>
+#include <utility>
+#include <initializer_list>
+namespace std {
+template <class T = void> struct less { bool operator()(const T &a, const T &b) const { return a < b; } };
+template <class K, class V, class C = less<K>> class map {
+public:
+    typedef K key_type; typedef V mapped_type; typedef pair<K, V> value_type;
+    typedef typename vector<value_type>::iterator iterator;
+    typedef typename vector<value_type>::const_iterator const_iterator;
+private:
+    vector<value_type> v_; C c_;
+    size_t lb_(const K &k) const { size_t lo = 0, hi = v_.size(); while (lo < hi) { size_t m = (lo + hi) / 2; if (c_(v_[m].first, k)) lo = m + 1; else hi = m; } return lo; }
+public:
+    map() {}
+    map(initializer_list<value_type> l) { for (const value_type &x : l) insert(x); }
+    size_t size() const { return v_.size(); }
+    bool empty() const { return v_.empty(); }
+    void clear() { v_.clear(); }
+    iterator begin() { return v_.begin(); }
+    iterator end() { return v_.end(); }
+    const_iterator begin() const { return v_.begin(); }
+    const_iterator end() const { return v_.end(); }
+    iterator lower_bound(const K &k) { return v_.begin() + lb_(k); }
+    iterator find(const K &k) { size_t i = lb_(k); return (i < v_.size() && !c_(k, v_[i].first)) ? v_.begin() + i : v_.end(); }
+    const_iterator find(const K &k) const { size_t i = lb_(k); return (i < v_.size() && !c_(k, v_[i].first)) ? v_.begin() + i : v_.end(); }
+    size_t count(const K &k) const { return find(k) != end(); }
+    pair<iterator, bool> insert(const value_type &x) {
+        size_t i = lb_(x.first);
+        if (i < v_.size() && !c_(x.first, v_[i].first)) return pair<iterator, bool>(v_.begin() + i, false);
+        return pair<iterator, bool>(v_.insert(v_.begin() + i, x), true);
+    }
+    V &operator[](const K &k) { auto r = insert(value_type(k, V())); return r.first->second; }
+    V &at(const K &k) { auto it = find(k); if (it == end()) __builtin_trap(); return it->second; }
+    const V &at(const K &k) const { auto it = find(k); if (it == end()) __builtin_trap(); return it->second; }
+    size_t erase(const K &k) { auto it = find(k); if (it == end()) return 0; v_.erase(it); return 1; }
+    iterator erase(const_iterator it) { return v_.erase(it); }
+};
+}
+#endif

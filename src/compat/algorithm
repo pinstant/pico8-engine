@@ -1,0 +1,20 @@
+// SDK <algorithm> plus the few extras fake-08 uses. SPDX-License-Identifier: MIT
+#ifndef P8C_ALGORITHM
+#define P8C_ALGORITHM
+#include_next <algorithm>
+#include <stddef.h>
+namespace std {
+template <class I> ptrdiff_t distance(I f, I l) { return l - f; }
+template <class I> I next(I it, ptrdiff_t n = 1) { return it + n; }
+template <class I> I prev(I it, ptrdiff_t n = 1) { return it - n; }
+template <class I> void advance(I &it, ptrdiff_t n) { it += n; }
+template <class I> I rotate(I f, I m, I l) {
+    if (f == m) return l;
+    if (m == l) return f;
+    I r = f + (l - m);
+    I a = f, b = m;
+    reverse(a, b); reverse(b, l); reverse(f, l);
+    return r;
+}
+}
+#endif

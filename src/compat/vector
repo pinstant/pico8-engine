@@ -1,0 +1,121 @@
+// Minimal std::vector for the Pinstant SDK's freestanding C++ (no exceptions).
+// SPDX-License-Identifier: MIT
+#ifndef P8C_VECTOR
+#define P8C_VECTOR
+#include <stddef.h>
+#include <stdlib.h>
+#include <new>
+#include <utility>
+#include <initializer_list>
+#include <type_traits>
+#include <algorithm>
+
+namespace std {
+
+template <class T> class vector {
+    T *p_ = nullptr;
+    size_t n_ = 0, cap_ = 0;
+    void realloc_(size_t c) {
+        T *q = (T *)malloc((c ? c : 1) * sizeof(T));
+        if (!q) __builtin_trap();
+        for (size_t i = 0; i < n_; i++) { new (q + i) T(std::move(p_[i])); p_[i].~T(); }
+        free(p_); p_ = q; cap_ = c;
+    }
+    void grow_(size_t need) { if (need > cap_) realloc_(need > cap_ * 2 ? need : cap_ * 2); }
+public:
+    typedef T value_type;
+    typedef size_t size_type;
+    typedef ptrdiff_t difference_type;
+    typedef T &reference;
+    typedef const T &const_reference;
+    typedef T *pointer;
+    typedef const T *const_pointer;
+    typedef T *iterator;
+    typedef const T *const_iterator;
+
+    vector() {}
+    explicit vector(size_t n) { resize(n); }
+    vector(size_t n, const T &v) { resize(n, v); }
+    template <class It, class = enable_if_t<!is_integral<It>::value>>
+    vector(It f, It l) { for (; f != l; ++f) push_back(*f); }
+    vector(initializer_list<T> l) { reserve(l.size()); for (const T &v : l) push_back(v); }
+    vector(const vector &o) { reserve(o.n_); for (size_t i = 0; i < o.n_; i++) new (p_ + i) T(o.p_[i]); n_ = o.n_; }
+    vector(vector &&o) noexcept : p_(o.p_), n_(o.n_), cap_(o.cap_) { o.p_ = nullptr; o.n_ = o.cap_ = 0; }
+    ~vector() { clear(); free(p_); }
+    vector &operator=(const vector &o) {
+        if (this != &o) { clear(); reserve(o.n_); for (size_t i = 0; i < o.n_; i++) new (p_ + i) T(o.p_[i]); n_ = o.n_; }
+        return *this;
+    }
+    vector &operator=(vector &&o) noexcept {
+        if (this != &o) { clear(); free(p_); p_ = o.p_; n_ = o.n_; cap_ = o.cap_; o.p_ = nullptr; o.n_ = o.cap_ = 0; }
+        return *this;
+    }
+    vector &operator=(initializer_list<T> l) { clear(); for (const T &v : l) push_back(v); return *this; }
+    template <class It> void assign(It f, It l) { clear(); for (; f != l; ++f) push_back(*f); }
+    void assign(size_t n, const T &v) { clear(); resize(n, v); }
+
+    size_t size() const { return n_; }
+    size_t capacity() const { return cap_; }
+    bool empty() const { return n_ == 0; }
+    T *data() { return p_; }
+    const T *data() const { return p_; }
+    void reserve(size_t c) { if (c > cap_) realloc_(c); }
+    void shrink_to_fit() {}
+    void clear() { for (size_t i = 0; i < n_; i++) p_[i].~T(); n_ = 0; }
+    void resize(size_t n) { if (n < n_) { for (size_t i = n; i < n_; i++) p_[i].~T(); n_ = n; return; } reserve(n); for (size_t i = n_; i < n; i++) new (p_ + i) T(); n_ = n; }
+    void resize(size_t n, const T &v) { if (n < n_) { for (size_t i = n; i < n_; i++) p_[i].~T(); n_ = n; return; } T c(v); reserve(n); for (size_t i = n_; i < n; i++) new (p_ + i) T(c); n_ = n; }
+
+    T &operator[](size_t i) { return p_[i]; }
+    const T &operator[](size_t i) const { return p_[i]; }
+    T &at(size_t i) { if (i >= n_) __builtin_trap(); return p_[i]; }
+    const T &at(size_t i) const { if (i >= n_) __builtin_trap(); return p_[i]; }
+    T &front() { return p_[0]; }
+    const T &front() const { return p_[0]; }
+    T &back() { return p_[n_ - 1]; }
+    const T &back() const { return p_[n_ - 1]; }
+    iterator begin() { return p_; }
+    iterator end() { return p_ + n_; }
+    const_iterator begin() const { return p_; }
+    const_iterator end() const { return p_ + n_; }
+    const_iterator cbegin() const { return p_; }
+    const_iterator cend() const { return p_ + n_; }
+
+    void push_back(const T &v) { if (n_ == cap_) { T c(v); grow_(n_ + 1); new (p_ + n_) T(std::move(c)); } else new (p_ + n_) T(v); n_++; }
+    void push_back(T &&v) { if (n_ == cap_) { T c(std::move(v)); grow_(n_ + 1); new (p_ + n_) T(std::move(c)); } else new (p_ + n_) T(std::move(v)); n_++; }
+    template <class... A> T &emplace_back(A &&...a) { T c(std::forward<A>(a)...); push_back(std::move(c)); return back(); }
+    void pop_back() { p_[--n_].~T(); }
+
+    iterator insert(const_iterator pos, const T &v) {
+        size_t i = pos - p_; T c(v);
+        grow_(n_ + 1);
+        if (i == n_) { new (p_ + n_) T(std::move(c)); }
+        else { new (p_ + n_) T(std::move(p_[n_ - 1])); for (size_t k = n_ - 1; k > i; k--) p_[k] = std::move(p_[k - 1]); p_[i] = std::move(c); }
+        n_++; return p_ + i;
+    }
+    template <class It, class = enable_if_t<!is_integral<It>::value>>
+    iterator insert(const_iterator pos, It f, It l) {
+        size_t i = pos - p_;
+        vector tmp(f, l);
+        for (size_t k = 0; k < tmp.n_; k++) insert(p_ + i + k, tmp.p_[k]);
+        return p_ + i;
+    }
+    iterator erase(const_iterator pos) { return erase(pos, pos + 1); }
+    iterator erase(const_iterator f, const_iterator l) {
+        size_t i = f - p_, k = l - f;
+        if (!k) return p_ + i;
+        for (size_t j = i; j + k < n_; j++) p_[j] = std::move(p_[j + k]);
+        for (size_t j = n_ - k; j < n_; j++) p_[j].~T();
+        n_ -= k; return p_ + i;
+    }
+    void swap(vector &o) { std::swap(p_, o.p_); std::swap(n_, o.n_); std::swap(cap_, o.cap_); }
+};
+
+template <class T> bool operator==(const vector<T> &a, const vector<T> &b) {
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); i++) if (!(a[i] == b[i])) return false;
+    return true;
+}
+template <class T> bool operator!=(const vector<T> &a, const vector<T> &b) { return !(a == b); }
+
+} // namespace std
+#endif

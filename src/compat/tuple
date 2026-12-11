@@ -1,0 +1,30 @@
+// Minimal std::tuple. SPDX-License-Identifier: MIT
+#ifndef P8C_TUPLE
+#define P8C_TUPLE
+#include <stddef.h>
+#include <utility>
+#include <type_traits>
+namespace std {
+namespace p8c {
+template <size_t I, class T> struct leaf { T v; leaf() : v() {} leaf(const T &x) : v(x) {} };
+template <class S, class... T> struct impl;
+template <size_t... I, class... T> struct impl<index_sequence<I...>, T...> : leaf<I, T>... {
+    impl() {}
+    impl(const T &...x) : leaf<I, T>(x)... {}
+};
+template <size_t I, class T> T &get_leaf(leaf<I, T> &l) { return l.v; }
+template <size_t I, class T> const T &get_leaf(const leaf<I, T> &l) { return l.v; }
+}
+template <class... T> class tuple : public p8c::impl<index_sequence_for<T...>, T...> {
+    typedef p8c::impl<index_sequence_for<T...>, T...> base;
+public:
+    tuple() {}
+    tuple(const T &...x) : base(x...) {}
+};
+template <size_t I, class... T> auto &get(tuple<T...> &t) { return p8c::get_leaf<I>(t); }
+template <size_t I, class... T> const auto &get(const tuple<T...> &t) { return p8c::get_leaf<I>(t); }
+template <class... T> tuple<decay_t<T>...> make_tuple(T &&...x) { return tuple<decay_t<T>...>(x...); }
+template <class T> struct tuple_size;
+template <class... T> struct tuple_size<tuple<T...>> { static constexpr size_t value = sizeof...(T); };
+}
+#endif

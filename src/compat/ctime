@@ -1,0 +1,5 @@
+#ifndef P8C_CTIME
+#define P8C_CTIME
+#include <time.h>
+namespace std { using ::time_t; using ::tm; using ::time; using ::localtime; using ::gmtime; }
+#endif

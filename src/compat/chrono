@@ -1,0 +1,13 @@
+// Tiny <chrono>: only high_resolution_clock::now().time_since_epoch().count(). SPDX-License-Identifier: MIT
+#ifndef P8C_CHRONO
+#define P8C_CHRONO
+#include <stdint.h>
+extern "C" uint64_t p8c_time_us(void);
+namespace std { namespace chrono {
+struct p8c_duration { int64_t us; int64_t count() const { return us; } };
+struct p8c_time_point { int64_t us; p8c_duration time_since_epoch() const { return p8c_duration{us}; } };
+struct high_resolution_clock { static p8c_time_point now() { return p8c_time_point{(int64_t)p8c_time_us()}; } };
+typedef high_resolution_clock steady_clock;
+typedef high_resolution_clock system_clock;
+} }
+#endif

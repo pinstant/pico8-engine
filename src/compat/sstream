@@ -1,0 +1,29 @@
+// Minimal std::istringstream (getline only). SPDX-License-Identifier: MIT
+#ifndef P8C_SSTREAM
+#define P8C_SSTREAM
+#include <string>
+namespace std {
+class istringstream {
+    string s_; size_t pos_ = 0; bool fail_ = false;
+public:
+    istringstream() {}
+    explicit istringstream(const string &s) : s_(s) {}
+    void str(const string &s) { s_ = s; pos_ = 0; fail_ = false; }
+    string str() const { return s_; }
+    bool eof() const { return pos_ >= s_.size(); }
+    bool good() const { return !fail_ && !eof(); }
+    bool fail() const { return fail_; }
+    explicit operator bool() const { return !fail_; }
+    bool getline_(string &out, char delim) {
+        out.clear();
+        if (pos_ >= s_.size()) { fail_ = true; return false; }
+        size_t e = s_.find(delim, pos_);
+        if (e == string::npos) { out.assign(s_.data() + pos_, s_.size() - pos_); pos_ = s_.size(); }
+        else { out.assign(s_.data() + pos_, e - pos_); pos_ = e + 1; }
+        return true;
+    }
+};
+typedef istringstream stringstream;
+inline istringstream &getline(istringstream &in, string &out, char delim = '\n') { in.getline_(out, delim); return in; }
+}
+#endif

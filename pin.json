@@ -1,0 +1,171 @@
+{
+  "sdk_min": "1.0.0-rc17",
+  "manifest": {
+    "id": "org.pinstant.engine.pico8",
+    "title": "fake-08",
+    "version": 3,
+    "version_name": "0.2.0",
+    "creator": {
+      "id": "pinstant",
+      "name": "Pinstant"
+    },
+    "category": "Engines",
+    "age_rating": {
+      "system": "PEGI",
+      "value": 3
+    },
+    "description": "fake-08 runs PICO-8 carts (.p8 and .p8.png) on Pinstant. It is the open-source fake-08 emulator by jtothebell, with the z8lua interpreter. It is not official PICO-8 and is not affiliated with Lexaloffle Games. Keyboard: arrows, Z/C/N = O, X/V/M = X, Enter/P = pause menu. Controller: D-pad or left stick, A/Y = O, B/X = X, Start = pause menu. Cart data (cartdata/dset) is saved in the game's save folder. Home opens the system menu, where Engine settings sets the scaling (pixel perfect or fit screen) and the volume.",
+    "license": "MIT",
+    "links": [
+      {
+        "type": "source",
+        "url": "https://github.com/jtothebell/fake-08",
+        "label": "fake-08 upstream source (MIT)"
+      },
+      {
+        "type": "website",
+        "url": "https://github.com/jtothebell/z8lua",
+        "label": "z8lua (Lua 5.2 for PICO-8 carts)"
+      }
+    ],
+    "media": {
+      "icon": "media/icon.png",
+      "hero": "media/hero.png",
+      "logo": "media/logo.png",
+      "card": "media/card.png",
+      "cover": "media/cover.png"
+    },
+    "tags": [
+      "fantasy-console",
+      "homebrew"
+    ],
+    "type": "engine",
+    "provides": [
+      {
+        "format": "pico8",
+        "name": "PICO-8 carts",
+        "kind": "runtime",
+        "extensions": [
+          ".p8",
+          ".png"
+        ],
+        "format_api": 1
+      }
+    ],
+    "settings": [
+      {
+        "id": "scale",
+        "label": "Scaling",
+        "type": "choice",
+        "options": [
+          {
+            "value": "pixel",
+            "label": "Pixel perfect"
+          },
+          {
+            "value": "fit",
+            "label": "Fit screen"
+          }
+        ],
+        "default": "pixel"
+      },
+      {
+        "id": "volume",
+        "label": "Volume",
+        "type": "range",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "default": 10
+      }
+    ],
+    "third_party": [
+      {
+        "name": "fake-08",
+        "license": "MIT",
+        "url": "https://github.com/jtothebell/fake-08",
+        "version": "814991a2571ad3970e386cef48f3b148aa1c27b9"
+      },
+      {
+        "name": "z8lua (Lua 5.2 with PICO-8 extensions)",
+        "license": "MIT",
+        "url": "https://github.com/jtothebell/z8lua",
+        "version": "e6928578d46b61fd5ea30cfcf547e855a30a0553"
+      },
+      {
+        "name": "ZEPTO-8 (parts of fake-08 and z8lua)",
+        "license": "WTFPL",
+        "url": "https://github.com/samhocevar/zepto8"
+      },
+      {
+        "name": "tac08 (font, cart parsing)",
+        "license": "MIT",
+        "url": "https://github.com/0xcafed00d/tac08"
+      },
+      {
+        "name": "LodePNG",
+        "license": "Zlib",
+        "url": "https://github.com/lvandeve/lodepng"
+      }
+    ]
+  },
+  "build": {
+    "sources": [
+      "src/*.cpp",
+      "src/z8lua/*.cpp",
+      "vendor/fake-08/source/Audio.cpp",
+      "vendor/fake-08/source/Input.cpp",
+      "vendor/fake-08/source/cart.cpp",
+      "vendor/fake-08/source/emojiconversion.cpp",
+      "vendor/fake-08/source/filehelpers.cpp",
+      "vendor/fake-08/source/filter.cpp",
+      "vendor/fake-08/source/fontdata.cpp",
+      "vendor/fake-08/source/graphics.cpp",
+      "vendor/fake-08/source/mathhelpers.cpp",
+      "vendor/fake-08/source/nibblehelpers.cpp",
+      "vendor/fake-08/source/picoluaapi.cpp",
+      "vendor/fake-08/source/printHelper.cpp",
+      "vendor/fake-08/source/stringToDataHelpers.cpp",
+      "vendor/fake-08/source/synth.cpp",
+      "vendor/fake-08/source/vm.cpp",
+      "vendor/fake-08/libs/lodepng/lodepng.cpp"
+    ],
+    "include": [
+      "src/compat",
+      "src",
+      "vendor/fake-08/source",
+      "vendor/fake-08/libs/z8lua",
+      "vendor/fake-08/libs/lodepng"
+    ],
+    "libs": [],
+    "defines": [
+      "LUA_USE_LONGJMP",
+      "NDEBUG"
+    ],
+    "cflags": [
+      "-O2",
+      "-Wall",
+      "-Wno-unused-variable",
+      "-Wno-unused-function",
+      "-Wno-unused-but-set-variable",
+      "-Wno-sign-compare",
+      "-Wno-format",
+      "-Wno-deprecated-declarations",
+      "-Wno-unused-private-field",
+      "-Wno-missing-braces",
+      "-Wno-char-subscripts",
+      "-Wno-unused-value",
+      "-Wno-invalid-source-encoding"
+    ],
+    "stack_size": 1048576,
+    "data": [],
+    "lang": "cpp",
+    "licenses": [
+      "LICENSE",
+      "licenses/fake-08-LICENSE.md",
+      "licenses/lua-5.2-MIT.txt",
+      "licenses/lodepng-zlib.txt",
+      "licenses/zepto8-WTFPL.txt"
+    ]
+  }
+}

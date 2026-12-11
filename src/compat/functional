@@ -1,0 +1,3 @@
+#ifndef P8C_FUNCTIONAL
+#define P8C_FUNCTIONAL
+#endif

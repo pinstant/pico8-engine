@@ -1,0 +1,6 @@
+build/
+dist/
+host/out/
+host/obj/
+games/*/build/
+games/*/dist/

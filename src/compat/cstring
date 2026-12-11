@@ -1,0 +1,7 @@
+#ifndef P8C_CSTRING
+#define P8C_CSTRING
+#include <string.h>
+#include <stddef.h>
+namespace std { using ::memcpy; using ::memmove; using ::memset; using ::memcmp; using ::memchr; using ::strlen;
+  using ::strcmp; using ::strncmp; using ::strcpy; using ::strncpy; using ::strchr; using ::strrchr; using ::strstr; using ::strcat; using ::size_t; }
+#endif
