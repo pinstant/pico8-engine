@@ -3,8 +3,8 @@
   "manifest": {
     "id": "org.pinstant.engine.pico8",
     "title": "fake-08",
-    "version": 3,
-    "version_name": "0.2.0",
+    "version": 4,
+    "version_name": "0.3.0",
     "creator": {
       "id": "pinstant",
       "name": "Pinstant"
